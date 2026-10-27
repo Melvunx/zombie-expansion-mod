@@ -2,6 +2,7 @@ package net.melvunx.zombieexpansion.entity;
 
 import net.melvunx.zombieexpansion.damage.DifficultyDamage;
 import net.melvunx.zombieexpansion.faction.Faction;
+import net.minecraft.block.BlockState;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityData;
 import net.minecraft.entity.EntityType;
@@ -14,7 +15,9 @@ import net.minecraft.entity.data.TrackedDataHandlerRegistry;
 import net.minecraft.entity.mob.HostileEntity;
 import net.minecraft.entity.mob.ZombieEntity;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.Heightmap;
 import net.minecraft.util.math.random.Random;
 import net.minecraft.world.LocalDifficulty;
 import net.minecraft.world.ServerWorldAccess;
@@ -82,14 +85,29 @@ public class RunnerZombieEntity extends FixedDamageZombieEntity implements GeoEn
 	}
 
 	/**
-	 * Variante choisie ici : même critère que le reste du mod pour « sous terre » (le ciel n'est pas visible,
-	 * voir le gelé et le chef de horde). Vaut pour tous les modes d'apparition (naturel, œuf, commande).
+	 * Variante choisie ici, pour tous les modes d'apparition (naturel, œuf, commande).
+	 *
+	 * « Sous terre » = quelque chose d'autre que de l'air, des feuilles ou du bois au-dessus de lui. Un simple
+	 * {@code isSkyVisible} compterait le houppier d'un arbre (feuilles, troncs) comme un plafond de grotte.
 	 */
 	@Override
 	public EntityData initialize(ServerWorldAccess world, LocalDifficulty difficulty, SpawnReason spawnReason, @Nullable EntityData entityData) {
 		EntityData data = super.initialize(world, difficulty, spawnReason, entityData);
-		setCaveVariant(!world.isSkyVisible(getBlockPos()));
+		setCaveVariant(isUnderGround(world, getBlockPos()));
 		return data;
+	}
+
+	/** Remonte jusqu'au sommet de la colonne : un bloc qui n'est ni air, ni feuillage, ni bois est un plafond. */
+	private static boolean isUnderGround(ServerWorldAccess world, BlockPos pos) {
+		int top = world.getTopY(Heightmap.Type.MOTION_BLOCKING, pos.getX(), pos.getZ());
+		BlockPos.Mutable cursor = new BlockPos.Mutable();
+		for (int y = pos.getY() + 1; y < top; y++) {
+			BlockState state = world.getBlockState(cursor.set(pos.getX(), y, pos.getZ()));
+			if (!state.isAir() && !state.isIn(BlockTags.LEAVES) && !state.isIn(BlockTags.LOGS)) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	@Override
