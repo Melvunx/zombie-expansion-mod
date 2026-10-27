@@ -29,6 +29,8 @@ public class ModFrenchLangProvider extends FabricLanguageProvider {
 		builder.add(ModEntities.HORDE_CHIEF, "Chef de horde");
 		builder.add(ModEntities.HORDE_MINION, "Sous-fifre");
 		builder.add(ModEntities.RUNNER_ZOMBIE, "Coureur");
+		builder.add(ModEntities.SHIELD_ZOMBIE, "Zombie au bouclier");
+		builder.add(ModItems.SHIELD_ZOMBIE_SPAWN_EGG, "Œuf d'apparition de zombie au bouclier");
 		builder.add(ModItems.RUNNER_ZOMBIE_SPAWN_EGG, "Œuf d'apparition de coureur");
 		builder.add(ModItems.HORDE_MINION_SPAWN_EGG, "Œuf d'apparition de sous-fifre");
 		builder.add(ModItems.HORDE_CHIEF_SPAWN_EGG, "Œuf d'apparition de chef de horde");

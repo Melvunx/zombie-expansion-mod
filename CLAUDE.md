@@ -300,6 +300,15 @@ Membres actuels : zombie vanilla et zombie villageois (tag `unearthed_faction`, 
 - **Équipement sans restriction** (comme le zombie vanilla et le squelette) : équipement initial et ramassage d'objets vanilla, aucune surcharge. Le modèle a le squelette d'armure commun, dessiné par `ZombieArmorGeoLayer` (réutilisable : il suffit que le modèle ait les mêmes os `armor_*`), et l'objet tenu est dessiné sur l'os `right_hand_item` (ajouté au `.geo.json`, mêmes repères que le sous-fifre : pivot au bout du bras, rotation +35° sur X).
 - Loot : chair putréfiée 0-2.
 
+**Zombie au bouclier** (implémenté, `ShieldZombieEntity` id `shield_zombie`, EN « Shield Zombie » / FR « Zombie au bouclier ») :
+- **Stats** : 16 PV, vitesse -10 % (0,23 → 0,207), dégâts du zombie vanilla (attribut, rééchelonné par le jeu), jamais bébé, brûle au soleil. Dans le budget, aucune exception.
+- **Bouclier** : toujours un bouclier vanilla en main secondaire (`initEquipment`), en plus de l'équipement du zombie vanilla ; ramassage d'objets vanilla. Il tombe avec la chance par défaut de tout mob (8,5 %).
+- **Blocage** : aucune mécanique codée, c'est celle du jeu. `RaiseShieldGoal` (sans `Control`, donc en parallèle de la poursuite) appelle `setCurrentHand(OFF_HAND)` tant que la cible est à **8 blocs** ou moins ; `isBlocking` devient vrai après 5 ticks et `LivingEntity#damage` bloque les coups et flèches de face (angle vanilla). Au-delà de 8 blocs il baisse le bouclier.
+- **Fenêtre** : après chaque coup qu'il porte (`tryAttack`), le bouclier reste baissé **1 s** (`ATTACK_OPENING_TICKS`), puis il se relève (5 ticks avant de bloquer).
+- **Hache** : le jeu ne désactive un bouclier que pour un joueur (`PlayerEntity#takeShieldHit`). `takeShieldHit` est donc surchargé : si l'attaquant `disablesShield()` (hache), le bouclier est baissé **5 s** (`DISABLED_TICKS`) avec le son de bris (`EntityStatuses.BREAK_SHIELD`).
+- **Spawn** : règle des Déterrés, part de **6 %** (groupes de 1) ; total des parts 27 % sur 35 %. Loot : chair putréfiée 0-2.
+- **Rendu provisoire** : modèle vanilla (`ShieldZombieRenderer`, le bouclier s'affiche via l'objet tenu) ; modèle Blockbench à venir (pose de garde, animations).
+
 #### Stats des exceptions
 
 1 cœur = 2 PV. Le zombie vanilla sert de référence : 20 PV, 2 points d'armure, dégâts finaux contre le joueur de 2,5 / 3 / 4,5 PV (Facile / Normal / Difficile).

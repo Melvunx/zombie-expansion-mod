@@ -34,6 +34,7 @@ public class ModEntityTypeTagProvider extends FabricTagProvider.EntityTypeTagPro
 			.add(ModEntities.THROWER_ZOMBIE)
 			.add(ModEntities.HORDE_CHIEF)
 			.add(ModEntities.HORDE_MINION)
-			.add(ModEntities.RUNNER_ZOMBIE);
+			.add(ModEntities.RUNNER_ZOMBIE)
+			.add(ModEntities.SHIELD_ZOMBIE);
 	}
 }

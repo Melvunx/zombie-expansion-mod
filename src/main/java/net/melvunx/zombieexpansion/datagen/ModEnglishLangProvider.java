@@ -29,6 +29,8 @@ public class ModEnglishLangProvider extends FabricLanguageProvider {
 		builder.add(ModEntities.HORDE_CHIEF, "Horde Chief");
 		builder.add(ModEntities.HORDE_MINION, "Horde Minion");
 		builder.add(ModEntities.RUNNER_ZOMBIE, "Runner");
+		builder.add(ModEntities.SHIELD_ZOMBIE, "Shield Zombie");
+		builder.add(ModItems.SHIELD_ZOMBIE_SPAWN_EGG, "Shield Zombie Spawn Egg");
 		builder.add(ModItems.RUNNER_ZOMBIE_SPAWN_EGG, "Runner Spawn Egg");
 		builder.add(ModItems.HORDE_MINION_SPAWN_EGG, "Horde Minion Spawn Egg");
 		builder.add(ModItems.HORDE_CHIEF_SPAWN_EGG, "Horde Chief Spawn Egg");

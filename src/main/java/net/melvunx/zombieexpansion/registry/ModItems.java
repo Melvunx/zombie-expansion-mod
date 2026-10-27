@@ -41,6 +41,11 @@ public final class ModItems {
 		new SpawnEggItem(ModEntities.RUNNER_ZOMBIE, 0x5E7F4A, 0xD9D2A3, new Item.Settings())
 	);
 
+	public static final SpawnEggItem SHIELD_ZOMBIE_SPAWN_EGG = register(
+		"shield_zombie_spawn_egg",
+		new SpawnEggItem(ModEntities.SHIELD_ZOMBIE, 0x5E7F4A, 0x7A5C3A, new Item.Settings())
+	);
+
 	private ModItems() {
 	}
 
@@ -58,6 +63,7 @@ public final class ModItems {
 				entries.add(HORDE_CHIEF_SPAWN_EGG);
 				entries.add(HORDE_MINION_SPAWN_EGG);
 				entries.add(RUNNER_ZOMBIE_SPAWN_EGG);
+				entries.add(SHIELD_ZOMBIE_SPAWN_EGG);
 			});
 	}
 }

@@ -32,5 +32,6 @@ public class ModModelProvider extends FabricModelProvider {
 		generator.register(ModItems.HORDE_CHIEF_SPAWN_EGG, SPAWN_EGG);
 		generator.register(ModItems.HORDE_MINION_SPAWN_EGG, SPAWN_EGG);
 		generator.register(ModItems.RUNNER_ZOMBIE_SPAWN_EGG, SPAWN_EGG);
+		generator.register(ModItems.SHIELD_ZOMBIE_SPAWN_EGG, SPAWN_EGG);
 	}
 }
