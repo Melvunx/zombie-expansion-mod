@@ -136,7 +136,7 @@ Du plus faible au plus fort :
 - **Objectif général** : pas trop de zombies par faction, et un équilibre lisible entre factions.
 - **Décidé** : l'**Océan** (palier 3) est **plus faible** que **Marais / Mangrove** (palier 4), car l'océan est beaucoup plus vaste. **Seul le Deep Dark est de palier 6.**
 - **Abysses par profondeur** (Validé) : le sous-sol sous Y -8 hors Deep Dark est de palier 5. **Y -8 à -32 = zone de transition à l'indice 2,5** (bas du palier 5, effets légers à moyens). **Sous Y -32** = palier 5 plein (cœur), avec les variantes d'élite. **Deep Dark** = palier 6. Les valeurs de Y sont des points de départ à régler en jeu. Les variantes d'élite se filtrent par profondeur plutôt que par un bonus de stats continu (la « pression des profondeurs » de la section Abysses est donc à traiter ainsi).
-- **Validé** : Windswept Hills = Déterrés. **À trancher par Melvin** (étape « liste des biomes ») : Windswept Gravelly Hills et Windswept Forest (mixte) ; Jagged Peaks, Frozen Peaks et Snowy Slopes restent au Givre sauf avis contraire.
+- **Validé** : Windswept Hills, Windswept Gravelly Hills et Windswept Forest = Déterrés (la famille Windswept reste ensemble). La liste complète des biomes du Givre est dans « Faction du froid » (cœur / périphérie, Validé).
 
 ### Plafond de membres par faction
 
@@ -184,7 +184,7 @@ Il permet à deux membres de profils différents (tank, canon de verre, rapide) 
 | Chef de horde (30 PV, armure 2, dégâts ×1,33) | 2,0 | **Validé** : armure ramenée de 3 à 2, pile au plafond chef. **Le code (`HordeChiefEntity`) doit encore suivre** |
 | Gonflé (35 PV, armure 4, dégâts ×1,5) | ≈ 3,1 | Palier 5 : ne rentre pas aux Déterrés, ni à Lush (palier 2). À Lush : revoir à ~28 PV, armure 3, dégâts ×1 (≈ 1,5) ; sa Nausée de 5 s (2 pts) colle au palier 2 |
 | Zombie aveugle (aujourd'hui 20 PV, vitesse ×1,15, Darkness 10 %) | ≈ 1,15 aujourd'hui | **Validé : à relever à l'indice 2,5** (zone de transition Y -8 / -32). Valeurs proposées : 32 PV, armure 3, dégâts ×1,25, vitesse ×1,15 (≈ 2,5), Darkness 25 % (≈ 1 pt). **Le code doit suivre**, puis ajuster son poids de spawn (24 aujourd'hui) |
-| Zombie gelé | à mesurer | Ses stats réelles sont à relever dans le code ; il doit finir au palier 5 |
+| Zombie gelé | ≈ 1,0 aujourd'hui (aucun attribut propre trouvé dans `FrozenZombieEntity`, donc stats vanilla : à confirmer par le code) | **Proposé** : relever à **36 PV, armure 3, dégâts ×1,3** (≈ 2,5, bas de la périphérie du palier 5). Le cœur se distingue par les variantes d'élite, pas par d'autres stats |
 
 ### Taxonomie des effets (Validé)
 
@@ -242,7 +242,8 @@ Toute capacité qui touche le joueur (ou donne un bonus à un allié) se range d
 |---|---|---|---|---|
 | Englué | Déterrés | Mobilité : -30 % de vitesse, bave verte à l'écran | 1 pt | Implémenté |
 | Envenimé | Jungle (proposé) | Dégâts sur la durée non mortels + ralentissement + vision qui **verdit progressivement** (teinte plein écran) puis **redevient normale à la fin** | 4 pts (2 + 1 + 1), donc à partir du palier 4 | Idée de Melvin, à spécifier |
-| Autres | Autres factions | Pistes : Gel (Givre), Chaleur ou Déshydratation (Désert), Spores (Lush), Maladie (Marais), Entravé (Océan) | À chiffrer | À concevoir |
+| Gel | Givre | **Validé** (remplace le gel vanilla, que l'armure en cuir annule d'un seul coup) : Dégâts sur la durée + ralentissement + vue qui givre. Composantes et valeurs à spécifier, à chiffrer dans le budget du palier 5 ; la contre-mesure est une source de chaleur (feu de camp, Résistance au feu), le cuir ne fait que réduire | À chiffrer | À concevoir |
+| Autres | Autres factions | Pistes : Chaleur ou Déshydratation (Désert), Spores (Lush), Maladie (Marais), Entravé (Océan) | À chiffrer | À concevoir |
 
 Pistes pour Envenimé : teinte côté client sur le modèle de `GluedOverlay` (`HudRenderCallback`), intensité calculée sur le temps restant (montée progressive, puis retour à la normale), dégâts qui s'arrêtent à 1 PV comme le poison vanilla, lenteur modérée (valeur à fixer).
 
@@ -297,7 +298,19 @@ Effectif Déterrés si tout est appliqué : 13 → 8 (lanceur, chef, sous-fifre,
 
 ### Faction du froid : « Givre »
 
-**Biomes** : définis par le tag `zombie_expansion:frost_faction_spawns` (généré par `ModBiomeTagProvider`, donc modifiable par datapack). Snowy Plains, Ice Spikes, Snowy Taiga, Snowy Beach, Grove, Snowy Slopes, Jagged Peaks, Frozen Peaks, Windswept Hills, Windswept Gravelly Hills, Taiga, Old Growth Pine/Spruce Taiga, Frozen River, Frozen Ocean, Deep Frozen Ocean, Cold Ocean. **Windswept Forest** est mixte (tag `frost_faction_mixed_spawns`) : 70 % gelé / 30 % vanilla.
+**Biomes (cible validée, le code doit encore suivre)** : palier 5, deux niveaux. Tags `zombie_expansion:frost_faction_spawns` (généré par `ModBiomeTagProvider`, modifiable par datapack) et `frost_faction_mixed_spawns`.
+
+| Niveau | Biomes | Mécanisme |
+|---|---|---|
+| **Cœur** | Ice Spikes, Snowy Taiga, Jagged Peaks, Frozen Peaks | Tag exclusif (gelé 100 % en surface) |
+| **Périphérie** | Snowy Plains (déclassé : immense et biome de départ), Taiga, Old Growth Pine Taiga, Old Growth Spruce Taiga, Snowy Slopes, Snowy Beach, Frozen River | Tag **mixte** (70 % gelé / 30 % vanilla) |
+| **Sortent** | Grove, Windswept Hills, Windswept Gravelly Hills, Windswept Forest | → Déterrés (retirer du tag mixte Windswept Forest) |
+| **Sortent** | Frozen Ocean, Deep Frozen Ocean, Cold Ocean | → future faction Océan (en attendant, Déterrés par défaut) |
+
+- **Membres par niveau** (Proposé) : gelé de base partout ; lanceur de glace partout, poids bas ; **cœur seulement** : souffleur de blizzard (Snowy Taiga, Ice Spikes), zombie enseveli (+ variante « dans la glace » en Ice Spikes), cavalier d'ours (Ice Spikes, Snowy Taiga) ou de chèvre (Peaks), chaman du givre (chef, rare, surface). 5 classes sur 8 après les coupes ; le chef est donc cœur uniquement.
+- **Poids des variantes** (Proposé) : au plus 15 % du poids du gelé de base en périphérie, 40 % au cœur.
+- **Mixte et Snowy Plains** : à 30 % de vanilla en surface, la périphérie reste douce pour le début de partie ; surveiller en jeu, la périphérie pourrait devoir descendre d'un cran.
+- **Gel** : effet propre Gel (voir « Effets propres à chaque faction »). Le code actuel appelle `canFreeze()` (vanilla, annulé par une pièce en cuir) : à remplacer.
 
 **Règles de spawn** :
 - Le zombie gelé est **ajouté** avec le poids et la taille de groupe d'origine du zombie du biome (95 presque partout, 100 en Old Growth Pine Taiga). Ne pas coder de poids en dur. Le zombie vanilla **reste dans la liste** (c'est lui qui apparaît sous terre) ; il est refusé en surface par le mixin. Seul le biome mixte réduit le vanilla à 30 %. Les variantes de la faction seront, elles, à poids bas.
