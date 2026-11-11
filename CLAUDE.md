@@ -113,6 +113,106 @@ src/main/generated/           # produit par runDatagen, ne pas éditer
 - États visuels synchronisés client/serveur via `DataTracker` ; données persistantes via NBT (`writeCustomDataToNbt` / `readCustomDataFromNbt`).
 - Tester chaque ajout en jeu (`runClient`) avant de passer au suivant.
 
+## Équilibrage des factions
+
+Cadre fixé avec Melvin dans la session « Équilibrage ZE ». **Référence pour toutes les sessions** : toute nouvelle créature, tout réglage de stats ou de spawn doit le respecter. La session d'équilibrage n'écrit pas de code : elle tranche et note ici. Statuts : **Validé** (décidé par Melvin) ou **Proposé** (recommandation de l'équilibrage, à valider avant toute implémentation).
+
+### Échelle de puissance (Validé, ordre donné par Melvin)
+
+Du plus faible au plus fort :
+
+| Palier | Régions | Faction | Philosophie |
+|---|---|---|---|
+| 1 | Plaines, forêt, forêt de fleurs, forêt de bouleaux, forêt sombre, montagne | **Les Déterrés** (première faction, early game) | PV et dégâts **≤ zombie vanilla**, quelques exceptions validées seulement ; effets légers |
+| 2 | Dripstone, Lush Caves | futures | Un peu plus fortes que les Déterrés : zombies plus puissants, **effets plus lourds** sur le joueur |
+| 3 | Océan | future | Au-dessus de Dripstone / Lush |
+| 4 | Marais, Mangrove | futures | Difficulté **moyenne** |
+| 5 | Jungle, Taïga, Savane, Désert, Badlands, biomes enneigés ; **sous-sol sous Y -8 hors Deep Dark** | **Jungle**, **Givre**, **Désert**, **Abysses** (sous-sol) | Les **3 plus puissantes de la surface** (climats les plus rudes) : zombies les plus forts, **pouvoirs spéciaux** et **effets lourds**. Le joueur doit explorer plusieurs zones et avoir un stuff précis pour survivre la nuit ou pendant les raids de factions (à venir) |
+| 6 | **Deep Dark uniquement** | **Abysses** (cœur) | Faction la plus puissante du mod |
+
+- **Rattachement des régions du palier 5** : Désert = désert, badlands et savane ; Givre = biomes enneigés et taïga sans neige ; Jungle = jungle (biomes voisins à définir). **Windswept Hills et Grove passent aux Déterrés** (palier 1, Validé).
+- **Niveaux à l'intérieur d'une faction** (principe **Validé**, mise en œuvre à décider) : une faction a un **cœur** (biomes les plus rudes, zombies les plus puissants) et une **périphérie** (zombies moins puissants). Désert : désert et badlands = cœur, savane = périphérie. Givre : biomes enneigés = cœur, taïga sans neige = périphérie. Jungle : à définir.
+- **Nether et End** : hors périmètre pour l'instant, cas à part.
+- **Objectif général** : pas trop de zombies par faction, et un équilibre lisible entre factions.
+- **Décidé** : l'**Océan** (palier 3) est **plus faible** que **Marais / Mangrove** (palier 4), car l'océan est beaucoup plus vaste. **Seul le Deep Dark est de palier 6.**
+- **Abysses par profondeur** (Validé) : le sous-sol sous Y -8 hors Deep Dark est de palier 5. **Y -8 à -32 = zone de transition à l'indice 2,5** (bas du palier 5, effets légers à moyens). **Sous Y -32** = palier 5 plein (cœur), avec les variantes d'élite. **Deep Dark** = palier 6. Les valeurs de Y sont des points de départ à régler en jeu. Les variantes d'élite se filtrent par profondeur plutôt que par un bonus de stats continu (la « pression des profondeurs » de la section Abysses est donc à traiter ainsi).
+- **Validé** : Windswept Hills = Déterrés. **À trancher par Melvin** (étape « liste des biomes ») : Windswept Gravelly Hills et Windswept Forest (mixte) ; Jagged Peaks, Frozen Peaks et Snowy Slopes restent au Givre sauf avis contraire.
+
+### Plafond de membres par faction
+
+- **Validé** : **8 classes d'entités au maximum par faction**, chef et sous-fifres compris ; les **variantes d'une même entité** (ex. zombie incrusté) comptent pour 1. Le zombie de base de la région (zombie vanilla, husk, noyé, gelé...) ne compte pas dans les 8.
+- **Proposé** : **gabarit de rôles** (chaque faction remplit les mêmes cases, ce qui les rend comparables) : base, distance, mêlée spécialisée, piège / embuscade, contrôle / soutien, **chef**, signature (pouvoir unique à la faction). Monture facultative, **une seule** par faction.
+- **Proposé** : **chaînes de variantes** : un membre d'un palier bas peut avoir une variante plus forte dans un palier haut, sur le même modèle et la même classe (voleur de torche → Éteigneur, mineur zombie → mineur des profondeurs).
+- **Proposé** : un fondateur + 2 membres par faction d'abord, pour tester l'équilibre entre factions, puis on complète.
+
+### Budget de menace par palier (Validé, à vérifier en jeu)
+
+**Indice de menace** (zombie vanilla = 1,0) :
+`PV × (1 + 0,1 × armure) × (dégâts Normal ÷ 3) × (vitesse ÷ 0,23) ÷ 24`.
+Il permet à deux membres de profils différents (tank, canon de verre, rapide) d'être équivalents dans un même palier.
+
+| Palier | Indice (membre ordinaire) | Stats d'exemple | Budget d'effets |
+|---|---|---|---|
+| 1 | ≤ 1,0 | 20 PV, armure 2, dégâts ×1 | ≤ 1 pt |
+| 2 | 1,1 à 1,5 | 24-27 PV, armure 2, dégâts ×1,1 | 2 pts |
+| 3 | 1,5 à 1,9 | 28 PV, armure 2, dégâts ×1,25 | 3 pts |
+| 4 | 1,9 à 2,5 | 32 PV, armure 3, dégâts ×1,25 | 4 pts |
+| 5 transition (sous-sol Y -8 à -32) | ≈ 2,5 | 32 PV, armure 3, dégâts ×1,25, vitesse ×1,15 | 4 pts |
+| 5 périphérie | 2,5 à 3,1 | 34-35 PV, armure 3-4, dégâts ×1,5 | 5 pts |
+| 5 cœur | 3,2 à 4,0 | 40-42 PV, armure 4, dégâts ×1,5 | 6 pts |
+| 6 | 4,0 à 5,0 | 46-50 PV, armure 4-5, dégâts ×1,5 | 8 pts |
+
+**Budget d'effets** (points par membre, tous effets et pouvoirs confondus) :
+- Effet **léger** = 1 pt (Englué, Lenteur ≤ 3 s). **Moyen** = 2 pts (Faiblesse, Poison, Nausée, Lenteur 5-8 s). **Lourd** = 3 pts (Darkness, Cécité, gel prolongé, Fatigue de minage). **Pouvoir actif avec recharge** (faisceau, cri, projectile spécial) = 3 pts.
+- Un effet appliqué avec une probabilité compte au prorata (10 % ≈ 1 pt minimum).
+- **Durée maximale d'un effet par palier** : 3 / 5 / 6 / 8 / 10 / 15 s (paliers 1 à 6). Effets qui tuent (Wither prolongé) : interdits sous le palier 5.
+
+**Règles** :
+- **Les stats montent peu, les effets font l'essentiel** : l'armure divise les dégâts bruts (armure en diamant ≈ -77 % sur un coup à 3 PV, ≈ -74 % à 6 PV) et au-delà de ~50 PV un zombie devient une éponge. Plafonds absolus (hors chef) : **PV ≤ 50, dégâts ≤ ×1,5, vitesse ≤ ×1,4**.
+- **Chef** : indice **≤ 2 × celui de son palier**, buffs compris (chef des Déterrés ≤ 2,0).
+- **Contre-mesure identifiable obligatoire** à partir du palier 3 (stuff, accroupi, feu, laine...). Un joueur en armure en diamant doit survivre à une rencontre de son palier.
+- Les **niveaux cœur / périphérie** se règlent d'abord en **filtrant les variantes** (les variantes d'élite n'apparaissent qu'au cœur) et en faisant varier les poids de spawn ; un modificateur de stats par niveau n'est qu'un dernier recours (un même mob qui a des PV différents selon le biome prête à confusion).
+
+**Calibrage des membres existants** :
+
+| Membre | Indice | Remarque |
+|---|---|---|
+| Zombie vanilla, lanceur | 1,0 | Référence |
+| Zombie au bouclier (16 PV, vitesse -10 %) | ≈ 0,7 | Hors effet du blocage ; dans le budget |
+| Coureur (12 PV, dégâts ×0,67, vitesse ×1,4) | ≈ 0,5 | Très en dessous : sa vitesse est son seul atout |
+| Sous-fifre (14 PV) | ≈ 0,6 | Dégâts provisoires |
+| Chef de horde (30 PV, armure 2, dégâts ×1,33) | 2,0 | **Validé** : armure ramenée de 3 à 2, pile au plafond chef. **Le code (`HordeChiefEntity`) doit encore suivre** |
+| Gonflé (35 PV, armure 4, dégâts ×1,5) | ≈ 3,1 | Palier 5 : ne rentre pas aux Déterrés, ni à Lush (palier 2). À Lush : revoir à ~28 PV, armure 3, dégâts ×1 (≈ 1,5) ; sa Nausée de 5 s (2 pts) colle au palier 2 |
+| Zombie aveugle (aujourd'hui 20 PV, vitesse ×1,15, Darkness 10 %) | ≈ 1,15 aujourd'hui | **Validé : à relever à l'indice 2,5** (zone de transition Y -8 / -32). Valeurs proposées : 32 PV, armure 3, dégâts ×1,25, vitesse ×1,15 (≈ 2,5), Darkness 25 % (≈ 1 pt). **Le code doit suivre**, puis ajuster son poids de spawn (24 aujourd'hui) |
+| Zombie gelé | à mesurer | Ses stats réelles sont à relever dans le code ; il doit finir au palier 5 |
+
+### Réattributions et coupes (Proposé, rien n'est encore déplacé)
+
+| Membre | Aujourd'hui | Proposition | Raison |
+|---|---|---|---|
+| **Gonflé** | Déterrés | → **Lush Caves** (fusionné avec le zombie sporifère) | 35 PV, 4 d'armure, dégâts jusqu'à 8, Nausée : trois exceptions au budget du palier 1. Même mécanique que le sporifère (nuage à la mort) |
+| **Zombie de géode** | Déterrés | → **Dripstone** | Renvoi de dégâts + pioche obligatoire = contre-mesure spécialisée, contraire à la charte. Thème minéral. Évite aussi le doublon visuel avec l'améthyste des Abysses |
+| **Zombie infecteur** | Déterrés | → **Marais / Mangrove** (ou Jungle) | Exige des variantes zombie d'animaux (assets en cascade), abîme les élevages du joueur : hors early game. Thème maladie |
+| **Zombie lanceur** | Déterrés | **Reste** | Stats vanilla, Englué léger, déjà implémenté et fondateur de la faction : respecte la charte |
+| **Archer / arbalétrier** | Déterrés | À **couper ou différer** | Même rôle « distance » que le lanceur, copie du squelette, peu d'identité |
+| **Bûcheron / mineur zombie** | Déterrés | **Fusionner** ou restreindre | Deux rôles « siège ». Le bûcheron casse les portes dès Facile : gros durcissement de l'early game ; à rendre rare ou lent |
+| **Zombie stalactite** | Givre | → **Dripstone** | Pic de glace tombant « comme la stalactite pointue », pas de grottes glacées en vanilla |
+| **Harponneur des glaces** | Givre | → **Océan** | Océans gelés, chevauche l'Océan |
+| **Meneur de traîneau** | Givre | **Reporter** (raids de factions) | ⭐⭐⭐⭐⭐, 3e monture de la faction |
+| **Zombie dans la glace** | Givre | **Variante** du zombie enseveli | Deux pièges de même rôle |
+
+Effectif Déterrés si tout est appliqué : 13 → 8 (lanceur, chef, sous-fifre, bouclier, coureur, fouisseur, voleur de torche, siège fusionné).
+
+### Points d'attention relevés
+
+- **Le palier 5 couvre des biomes où le joueur démarre** (taïga, désert) : une faction très forte y bloque le début de partie. Pistes : poids de spawn croissant avec la **difficulté locale** ou le jour du monde, variantes d'élite uniquement dans le **cœur** de la région (biomes les plus rudes), zone périphérique avec le seul zombie de base. Le Givre actuel inclut Taïga, Windswept Hills, Cold Ocean : à revoir si le Givre passe au palier 5.
+- **Le Givre est la faction pilote** mais doit finir au palier 5 : son zombie gelé (⭐, stats vanilla) est aujourd'hui de palier 1-2. La puissance du palier doit venir des variantes et des pouvoirs, ou du zombie de base.
+- **Abysses** : tout le sous-sol sous Y -8 est de palier 5, Deep Dark = 6. Le précipice à Y -8 est amorti par une **zone de transition Y -8 à -32 à l'indice 2,5** (Validé), puis palier 5 plein sous Y -32. Le zombie aveugle est relevé à 2,5 pour cette zone.
+- **Husk (désert) et noyé (océan)** : ce sont les zombies de base vanilla de ces régions, comme le zombie vanilla pour les Déterrés. À rattacher aux tags des futures factions plutôt que de les ignorer.
+- **Biomes non attribués** : badlands et savane vont au Désert (ordre validé par Melvin) ; plaines, forêts et montagne restent aux Déterrés par défaut (`Faction.at`). Les rattachements actuels du code (Givre, Déterrés) ne sont pas encore alignés sur l'ordre validé.
+- **Dripstone / Lush Caves** : biomes de grottes en 3D, souvent imbriqués avec les grottes des Déterrés. Prévoir qui l'emporte quand les deux se touchent, et dans quel ordre `Faction.at` les teste (Abysses sous Y -8 d'abord).
+- **Doublons de mécanique entre factions** : zombie fouisseur (Déterrés) et zombie enseveli (Givre) font tous deux « surgit du sol ». Acceptable avec des thèmes différents, mais à différencier clairement.
+
 ## Contenu prévu et pistes techniques
 
 | Zombie / système | Biome / lieu | Idée clé | Piste technique | Difficulté |
@@ -192,7 +292,7 @@ Objectif de design : c'est la faction **la plus puissante**. L'exploration des p
 - **Ancient City** : la structure vanilla interdit tout spawn de monstre sur sa boîte englobante (`spawn_overrides.monster = []`), donc rien n'y apparaît, même dans le biome Deep Dark. Choix de design vanilla, non contourné pour l'instant.
 - **Tester** : le mode Spectateur désactive le spawn autour du joueur ; utiliser Survie ou Créatif.
 - **Plafond de densité** : pas de spawn naturel s'il y a déjà 5 aveugles à moins de 24 blocs (`MAX_NEARBY`, `DENSITY_RADIUS`). Le plafond de monstres vanilla est partagé entre espèces et ne limiterait rien dans le Deep Dark, où ils sont seuls.
-- **Stats** : 20 PV (comme le zombie vanilla), vitesse ×1,15 (0,23 → 0,2645), portée d'écoute **12 blocs** (`getListeningRange()`, point d'accroche de l'effet Ouïe aiguisée).
+- **Stats** : **à relever (équilibrage, indice 2,5 : 32 PV, armure 3, dégâts ×1,25, Darkness 25 %, valeurs en attente de code)**. Actuellement 20 PV (comme le zombie vanilla), vitesse ×1,15 (0,23 → 0,2645), portée d'écoute **12 blocs** (`getListeningRange()`, point d'accroche de l'effet Ouïe aiguisée).
 - **Écoute** : aucun `ActiveTargetGoal`. Mêmes événements que le Warden (tag `warden_can_listen`) via `Vibrations`, mais **seul le joueur** est entendu : ses pas, sa monture, ses projectiles et les objets qu'il lâche (même logique que le Sculk Shrieker). Un projectile ou un objet désigne un lieu, pas une cible : il attire vers l'impact sans cibler le lanceur (`InvestigateVibrationGoal`), puis il cherche sur place (`SearchGoal`). Accroupi = pas de vibration de pas = indétectable.
 - **Alliés** : ne cible jamais un membre de `abyss_faction` ni de `unearthed_faction` (Déterrés, zombies vanilla compris ; `canTarget`, par tags), sauf cible portant l'effet Provocation (`isProvoked`, à brancher quand l'effet existera).
 - **Mort discrète** : un coup d'un joueur accroupi supprime les événements `ENTITY_DAMAGE` / `ENTITY_DIE`, donc les autres aveugles n'entendent rien.
@@ -224,7 +324,7 @@ Faction des zombies « classiques », **la première que le joueur découvre**. 
 **Charte de la faction** (ce qui doit rester vrai pour tout futur membre) :
 - **Early game** : pas trop fort, mais différent du zombie vanilla. Les Déterrés sont l'apprentissage du mod : pas de mécanique qui demande déjà une contre-mesure spécialisée (pas d'effet lourd, pas de gimmick de la partie « difficile »).
 - **Budget de puissance** : au plus 20 PV et des dégâts de mêlée au plus égaux à ceux du zombie vanilla. Un membre peut être plus faible ou plus gênant, pas plus fort.
-- **Exceptions validées** au budget (les seules), voir « Stats des exceptions » ci-dessous : le **Gonflé** (stats, dégâts et Nausée), le **Chef de horde** (stats et dégâts), le **Zombie bûcheron** (dégâts, à cause de la hache) et le **Sous-fifre sauvage** (dégâts, à cause de l'épée). Toute nouvelle exception doit être validée explicitement.
+- **Exceptions validées** au budget (les seules), voir « Stats des exceptions » ci-dessous : le **Gonflé** (stats, dégâts et Nausée), le **Chef de horde** (stats et dégâts), le **Zombie bûcheron** (dégâts, à cause de la hache) et le **Sous-fifre sauvage** (dégâts, à cause de l'épée). Toute nouvelle exception doit être validée explicitement. **En cours de réexamen** (voir « Équilibrage des factions ») : Gonflé, zombie de géode et zombie infecteur sont proposés à la réattribution vers d'autres factions ; ne pas les implémenter avant décision.
 - **Spawn** : **à la surface et dans les grottes jusqu'à Y -8**, sans priorité entre les deux (une seule exception : le Chef de horde, surface uniquement). En dessous de Y -8, ce sont les Abysses (et le zombie aveugle, 20 % des zombies).
 - **Rareté** : poids bas par rapport au zombie vanilla du biome, comme les variantes du Givre : le zombie vanilla reste la référence.
 - **Alliés** : le zombie aveugle ne les cible jamais (sauf Provocation).
@@ -247,7 +347,7 @@ Membres actuels : zombie vanilla et zombie villageois (tag `unearthed_faction`, 
 |---|---|---|---|---|
 | Zombie lanceur | Distance | Lance ses bras ; le joueur touché reçoit l'effet **Englué** (Lenteur **3 s** + bave verte à l'écran) | Projectile (bras) + `DataTracker` pour masquer le bras lancé sur le modèle ; effet Englué (voir Items prévus) | ⭐⭐⭐ |
 | Zombie archer / arbalétrier | Distance | Une seule entité : spawne **avec un arc ou une arbalète** (au hasard). IA proche du squelette, **fuit si le joueur s'approche** | Arme donnée dans `initialize` (`equipStack`) ; `BowAttackGoal` ou `CrossbowAttackGoal` + `CrossbowUser` ; `FleeEntityGoal` sous ~5 blocs ; moins précis que le squelette (early game) ; pose de bras de tir dans le renderer | ⭐⭐ |
-| Chef de horde | **Chef (pas un boss)** | Le « général » des Déterrés : mène des sous-fifres et donne de légers bonus aux autres Déterrés proches, par impulsions avec temps de recharge. **Surface uniquement** | **Exception au budget** : 30 PV, 3 points d'armure, +0,5 cœur de dégâts par rapport au zombie vanilla. Spawne avec 2 à 4 sous-fifres ; goal « suivre le leader » ; bonus **plus légers que ceux d'un vrai général**, appliqués par impulsions (durée et temps de recharge à régler en jeu), perdus à sa mort ; **les sous-fifres (sauvages ou du joueur) ne reçoivent jamais ces bonus**. Logique de chef commune (chaman, prophète) | ⭐⭐⭐ |
+| Chef de horde | **Chef (pas un boss)** | Le « général » des Déterrés : mène des sous-fifres et donne de légers bonus aux autres Déterrés proches, par impulsions avec temps de recharge. **Surface uniquement** | **Exception au budget** : 30 PV, 2 points d'armure (ramenée de 3 par l'équilibrage), +0,5 cœur de dégâts par rapport au zombie vanilla. Spawne avec 2 à 4 sous-fifres ; goal « suivre le leader » ; bonus **plus légers que ceux d'un vrai général**, appliqués par impulsions (durée et temps de recharge à régler en jeu), perdus à sa mort ; **les sous-fifres (sauvages ou du joueur) ne reçoivent jamais ces bonus**. Logique de chef commune (chaman, prophète) | ⭐⭐⭐ |
 | Sous-fifre | Mêlée faible | Accompagne le chef : **14 PV**, spawne avec une **épée en bois** (exception sur les dégâts). Sauvage : brûle au soleil ; celui du joueur : non | Voir section « Sous-fifre du joueur » : même entité, hostile tant qu'elle n'a pas de propriétaire | ⭐⭐ (sauvage) |
 | Zombie au bouclier | Mêlée | Bloque les attaques de face. Contre : le contourner, ou une **hache** qui désactive le bouclier (mécanique vanilla) | Bouclier en main secondaire ; blocage géré par la mécanique vanilla `isBlocking` / désactivation par la hache | ⭐⭐ |
 | Coureur | Mêlée | Maigre et rapide, **12 PV**. Oblige à se battre en reculant | Attributs (vitesse plus haute, vie plus basse) | ⭐ |
@@ -286,7 +386,7 @@ Membres actuels : zombie vanilla et zombie villageois (tag `unearthed_faction`, 
 
 **Chef de horde et sous-fifre** (implémentés, `HordeChiefEntity` id `horde_chief` « Horde Chief » / « Chef de horde », `HordeMinionEntity` id `horde_minion` « Horde Minion » / « Sous-fifre ») :
 - **Dégâts fixes** : les deux étendent `FixedDamageZombieEntity`, dont `tryAttack` (recopié de `MobEntity` et `ZombieEntity`) inflige les montants d'une `DifficultyDamage.Table` avec le type de dégâts `zombie_expansion:horde_attack` (`scaling: never`, entrée de registre dynamique générée par `ModDamageTypeProvider` via `buildRegistry`). Message de mort traduit (`death.attack.zombie_expansion.horde_attack`). Contre une créature autre qu'un joueur : valeur Normale.
-- **Chef** : 30 PV, armure 3, dégâts 3,5 / 4 / 5,5 PV (vanilla + 1 PV), jamais bébé, pas de barre de boss. Spawn **surface uniquement** (`canSpawn` : règle des Déterrés + ciel visible), part de **5 %** du poids du zombie vanilla (`UnearthedSpawns`, total des parts 13 % sur 35 %). **Escorte** : 2 à 4 sous-fifres créés dans `initialize` (spawn naturel, œuf ou commande), placés à 1,5-3 blocs. **Ne brûle pas au soleil** (`burnsInDaylight()` renvoie faux). **Rendu GeckoLib** (`HordeChiefRenderer`, `horde_chief.*`) : modèle aux proportions vanilla, échelle **×1,1** appliquée par le renderer (`withScale`) et hitbox 0,66 × 2,15 dans `ModEntities` (les deux doivent rester synchronisés). Os : `body` > `head` > `wolf_helmet` (museau, oreilles, crinière), `chest_muscles`, `left_arm`/`right_arm` (+ biceps), `cloak` (épaulières, `cloak_back`, `cloak_tail`), jambes. Animations `idle`, `walk` (bouclées), `attack` (0,6 s, coup à 0,3 s, jouée dans `tryAttack`) et `boost` (1 s, cri à 0,4 s). **Le ralliement est décalé** : le déclenchement de `boost` démarre l'animation, l'effet du cri tombe 8 ticks plus tard (`RALLY_RELEASE_TICKS`). Aucun équipement (`canGather` faux, pas de citrouille), le modèle n'en affiche pas. **Calque lumineux** : `EmissiveOverlayLayer` redessine le modèle avec `horde_chief_glowing.png` (yeux du loup + tatouages, couleurs vives, le reste transparent) à pleine luminosité, en permanence. **Sons** (`ModSounds`) : `ambient` (grondement), `attack` (rugissement, à chaque `tryAttack`) et `boost` (cri de ralliement, joué au moment de l'effet) ; blessure et mort restent vanilla.
+- **Chef** : 30 PV, armure 2 (**à appliquer dans le code, elle est encore à 3**), dégâts 3,5 / 4 / 5,5 PV (vanilla + 1 PV), jamais bébé, pas de barre de boss. Spawn **surface uniquement** (`canSpawn` : règle des Déterrés + ciel visible), part de **5 %** du poids du zombie vanilla (`UnearthedSpawns`, total des parts 13 % sur 35 %). **Escorte** : 2 à 4 sous-fifres créés dans `initialize` (spawn naturel, œuf ou commande), placés à 1,5-3 blocs. **Ne brûle pas au soleil** (`burnsInDaylight()` renvoie faux). **Rendu GeckoLib** (`HordeChiefRenderer`, `horde_chief.*`) : modèle aux proportions vanilla, échelle **×1,1** appliquée par le renderer (`withScale`) et hitbox 0,66 × 2,15 dans `ModEntities` (les deux doivent rester synchronisés). Os : `body` > `head` > `wolf_helmet` (museau, oreilles, crinière), `chest_muscles`, `left_arm`/`right_arm` (+ biceps), `cloak` (épaulières, `cloak_back`, `cloak_tail`), jambes. Animations `idle`, `walk` (bouclées), `attack` (0,6 s, coup à 0,3 s, jouée dans `tryAttack`) et `boost` (1 s, cri à 0,4 s). **Le ralliement est décalé** : le déclenchement de `boost` démarre l'animation, l'effet du cri tombe 8 ticks plus tard (`RALLY_RELEASE_TICKS`). Aucun équipement (`canGather` faux, pas de citrouille), le modèle n'en affiche pas. **Calque lumineux** : `EmissiveOverlayLayer` redessine le modèle avec `horde_chief_glowing.png` (yeux du loup + tatouages, couleurs vives, le reste transparent) à pleine luminosité, en permanence. **Sons** (`ModSounds`) : `ambient` (grondement), `attack` (rugissement, à chaque `tryAttack`) et `boost` (cri de ralliement, joué au moment de l'effet) ; blessure et mort restent vanilla.
 - **Ralliement** : pendant un combat (cible non nulle), toutes les 20 s (`RALLY_COOLDOWN_TICKS`, premier cri 5 s après l'apparition), il donne **Vitesse I et Résistance I pendant 8 s** aux autres membres de `unearthed_faction` dans **12 blocs** (zombies vanilla, villageois, lanceurs...), avec particules et grondement. **Les sous-fifres sont exclus.** Le bonus étant un effet de potion court, il s'éteint seul, y compris à la mort du chef (écart par rapport à « perdus à sa mort » : aucun suivi des bénéficiaires). Valeurs à régler en jeu.
 - **Sous-fifre** : 14 PV, épée en bois, dégâts du zombie vanilla (2,5 / 3 / 4,5 ; valeur provisoire de l'exception), jamais bébé, brûle au soleil. Il **suit son chef** (`FollowLeaderGoal` : le rejoint au-delà de 8 blocs, s'arrête à 4 ; UUID du chef en NBT `LeaderId`, retrouvé toutes les 20 ticks) et **reprend la cible du chef**. N'apparaît **jamais seul** dans la nature (pas d'entrée de spawn) ; œuf et `/summon` possibles. **Rendu GeckoLib** (`HordeMinionRenderer`, `HordeMinionModel`, `horde_minion.*`) : modèle aux proportions vanilla **−15 %** (`withScale(0,85)`, hitbox 0,51 × 1,66), torse nu. **Trois variantes** (`HordeMinionVariant`, tirée au hasard dans `initialize`, `DataTracker` `VARIANT`, NBT `Variant`) qui changent texture (visage, tatouages) et animations, pas les stats : `dopey` (bouche ouverte, tatouages ocre, lent), `cross_eyed` (louche, tatouages bleus, tressaille, frappe en moulinet), `toothy` (grosse dent, tatouages blancs, sautille, frappe en estoc). Textures `unearthed/horde_minion_<variante>.png`, animations `animation.horde_minion.<variante>.<idle|walk|attack|boost>`. **Équipement** : épée en bois toujours ; **armure en mailles uniquement**, tirée comme chez le zombie et le squelette (`MobEntity#initEquipment` : 15 % × difficulté locale, puis on s'arrête au fil des pièces bottes → jambières → plastron → casque), niveau fixé aux mailles ; **enchantements** par le système vanilla (`ZombieEntity#initialize` → `updateEnchantments` : arme 25 %, chaque pièce 50 %, × difficulté locale) ; **chances de lâcher l'équipement** = celles par défaut de tout mob (8,5 %, améliorées par Butin, seulement si un joueur le tue), donc l'épée en bois tombe comme celle d'un squelette. La citrouille d'Halloween est retirée mais un casque en mailles est gardé. L'épée en bois est dessinée par un `BlockAndItemGeoLayer` sur l'os `right_hand_item` (repère sans cube, rotation +35° sur X, à régler en jeu). **Calque lumineux** par variante (`EmissiveOverlayLayer`, `horde_minion_<variante>_glowing.png`, seuls les pixels de tatouage) : elle s'allume à 100 % quand le chef pousse son cri puis décroît **linéairement jusqu'à 0 %** pendant toute la durée du bonus du chef (8 s, `HordeChiefEntity.RALLY_BONUS_TICKS`). `DataTracker` `BOOST_GLOW_END` = heure du monde de fin de lueur (synchronisée une fois, le client calcule l'intensité dans `getBoostGlow`). **Squelette d'armure** (dessiné par `ZombieArmorGeoLayer`, partagé avec le Coureur) : os `armor_head`, `armor_body`, `armor_waist` (corps de la jambière), `armor_left_arm`/`armor_right_arm`, `armor_left_leg`/`armor_right_leg` (jambières), `armor_left_boot`/`armor_right_boot`, enfants des os du corps, pivots identiques à ceux des parties vanilla. Chaque os porte un cube **de la taille de la pièce d'armure vanilla** (casque 10×10×10, plastron 10×14×6, bras 6×14×6, jambières 5×13×5, bottes 6×14×6) : `ItemArmorGeoLayer` met la pièce à l'échelle « taille du cube de l'os / taille du cube vanilla », donc un cube trop petit rétrécirait l'armure. Les cubes pointent sur une zone vide de la texture (uv 0,40) : transparents, donc invisibles. **Sons** : une voix par variante (`ambient`, `attack`, `boost` = quand il reçoit le cri du chef), via `ModSounds.minion(variante, action)`. `boost` : animation courte (0,6 s) quand le chef pousse son cri (`playBoost`, aucun effet de jeu, les sous-fifres restent exclus du bonus).
 - **Pas encore fait** : propriétaire / sous-fifre du joueur, item d'invocation (10 % du chef), inventaire et interface, sons de blessure et de mort, `/zombie_expansion info` pour ces entités.
@@ -317,7 +417,7 @@ Membres actuels : zombie vanilla et zombie villageois (tag `unearthed_faction`, 
 |---|---|---|---|---|---|
 | Zombie vanilla (référence) | 20 | 2 | 2,5 PV (1,25 ❤) | 3 PV (1,5 ❤) | 4,5 PV (2,25 ❤) |
 | **Gonflé** | **35** | **4** | **3 à 4 PV** (1,5 à 2 ❤) | **4 à 5 PV** (2 à 2,5 ❤) | **6 à 8 PV** (3 à 4 ❤) |
-| **Chef de horde** | **30** | **3** | **3,5 PV** (vanilla + 0,5 ❤) | **4 PV** (vanilla + 0,5 ❤) | **5,5 PV** (vanilla + 0,5 ❤) |
+| **Chef de horde** | **30** | **2** | **3,5 PV** (vanilla + 0,5 ❤) | **4 PV** (vanilla + 0,5 ❤) | **5,5 PV** (vanilla + 0,5 ❤) |
 
 **Autres exceptions** (dégâts uniquement, valeurs **à fixer**) :
 
