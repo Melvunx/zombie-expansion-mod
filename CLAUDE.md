@@ -186,6 +186,66 @@ Il permet à deux membres de profils différents (tank, canon de verre, rapide) 
 | Zombie aveugle (aujourd'hui 20 PV, vitesse ×1,15, Darkness 10 %) | ≈ 1,15 aujourd'hui | **Validé : à relever à l'indice 2,5** (zone de transition Y -8 / -32). Valeurs proposées : 32 PV, armure 3, dégâts ×1,25, vitesse ×1,15 (≈ 2,5), Darkness 25 % (≈ 1 pt). **Le code doit suivre**, puis ajuster son poids de spawn (24 aujourd'hui) |
 | Zombie gelé | à mesurer | Ses stats réelles sont à relever dans le code ; il doit finir au palier 5 |
 
+### Taxonomie des effets (Validé)
+
+Toute capacité qui touche le joueur (ou donne un bonus à un allié) se range dans une **catégorie** et coûte des **points** du budget d'effets du palier (voir plus haut).
+
+**Catégories** (un effet appartient à une seule) :
+
+| Catégorie | Exemples | Contre-mesures typiques |
+|---|---|---|
+| Mobilité | Englué, Lenteur, enracinement, repousse, traction (harpon) | Potion de Vitesse, lait, garder ses distances |
+| Perception | Darkness, Cécité, Nausée, Surbrillance, brouillard (blizzard) | Lait, accroupi / laine (ne pas être repéré), fuir |
+| Dégâts sur la durée | Poison, Wither, gel, feu, faisceau | Lait, Résistance au feu, armure en cuir (gel), Régénération |
+| Affaiblissement | Faiblesse, Fatigue de minage, Faim | Pomme dorée, nourriture, lait |
+| Ressources | Vol d'XP ou d'objets, extinction de torches, bris de blocs | Coffre, tuer vite, `mobGriefing` |
+| Aggro | Provocation | S'éloigner, lait |
+| Soutien (alliés) | Vitesse / Résistance, absorption, Ouïe aiguisée, soins | Tuer le chef en priorité |
+
+**Coût en points** (valable jusqu'à la durée maximale du palier) :
+
+| Sévérité | Points | Critère | Exemples |
+|---|---|---|---|
+| Léger | 1 | Gêne, sans perte de contrôle ni dégâts directs | Englué (-30 %), Lenteur I, Surbrillance, légère repousse |
+| Moyen | 2 | Oblige à changer de tactique | Nausée I, Faiblesse I, Poison I (non mortel), Lenteur 5 s et plus, Fatigue de minage I, Faim, Provocation, vol d'XP, gel modéré |
+| Lourd | 3 | Prive d'un sens ou d'une action | Darkness / Cécité, Lenteur II, immobilisation ≤ 2 s, Poison II, Wither (palier 5+), vol d'objet en main, traction, faisceau continu |
+| Pouvoir actif | 3 + ses effets | Capacité avec recharge ≥ 3 × sa durée | Cri, salve, faisceau, projectile spécial |
+| Soutien allié | 1 par effet donné | Recharge ≥ 2,5 × la durée du bonus | Ralliement du chef : Vitesse I + Résistance I = 2 pts |
+
+**Modificateurs** : amplificateur II = une classe de sévérité au-dessus ; effet à probabilité = prorata (minimum 1 pt) ; zone (nuage, cône) = +1 pt. **Chef** : budget ×2.
+
+**Interdits** : mort instantanée, effet sans durée, perte définitive d'objets du joueur (un vol doit pouvoir être récupéré, par exemple à la mort du voleur), Wither avant le palier 5.
+
+**Anti-enchaînement** :
+- Une nouvelle application **rafraîchit** la durée et ne s'additionne pas (comme le vanilla).
+- Un membre n'a **qu'un seul effet de contrôle** (Mobilité ou Perception).
+- Option à étudier (faisabilité à voir côté code) : **fenêtre de grâce** de 2 s après l'expiration d'un effet de Mobilité ou de Perception, pendant laquelle le mod ne le réapplique pas, pour éviter qu'un groupe verrouille le joueur.
+- **Lait** (Validé) : un seau de lait retire les effets légers et moyens du mod et **réduit de moitié** la durée restante des effets lourds. Un effet propre de 3 points ou plus compte comme lourd.
+
+**Signature par faction** (Validé, pour donner une identité distincte et éviter les doublons) : chaque faction a une catégorie principale et une secondaire.
+
+| Faction | Principale | Secondaire |
+|---|---|---|
+| Déterrés (1) | Mobilité légère (Englué) | Ressources (torches, portes) |
+| Dripstone (2) | Dégâts directs / repousse (chutes de pointes) | Mobilité |
+| Lush Caves (2) | Perception (spores, Nausée) | Dégâts sur la durée |
+| Océan (3) | Mobilité (traction, ralentissement) | Dégâts sur la durée |
+| Marais / Mangrove (4) | Dégâts sur la durée (poison, maladie) | Affaiblissement |
+| Désert (5) | Dégâts sur la durée (chaleur, feu) | Perception (tempête de sable) |
+| Givre (5) | Dégâts sur la durée (gel) | Mobilité |
+| Jungle (5) | Dégâts sur la durée (venin) | Perception (camouflage) |
+| Abysses (5-6) | Perception (Darkness, bruit) | Ressources (vol, torches) |
+
+**Effets propres à chaque faction** (Validé) : en plus des effets vanilla, chaque faction peut avoir ses propres effets de statut, plus en accord avec son thème. Un effet propre peut avoir **plusieurs composantes** (dégâts, ralentissement, vue...) : il est rangé dans sa **catégorie principale** et coûte la **somme** de ses composantes. Il compte comme **un seul effet de contrôle** s'il a une composante Mobilité ou Perception. Les durées maximales par palier s'appliquent.
+
+| Effet | Faction | Composantes | Coût | Statut |
+|---|---|---|---|---|
+| Englué | Déterrés | Mobilité : -30 % de vitesse, bave verte à l'écran | 1 pt | Implémenté |
+| Envenimé | Jungle (proposé) | Dégâts sur la durée non mortels + ralentissement + vision qui **verdit progressivement** (teinte plein écran) puis **redevient normale à la fin** | 4 pts (2 + 1 + 1), donc à partir du palier 4 | Idée de Melvin, à spécifier |
+| Autres | Autres factions | Pistes : Gel (Givre), Chaleur ou Déshydratation (Désert), Spores (Lush), Maladie (Marais), Entravé (Océan) | À chiffrer | À concevoir |
+
+Pistes pour Envenimé : teinte côté client sur le modèle de `GluedOverlay` (`HudRenderCallback`), intensité calculée sur le temps restant (montée progressive, puis retour à la normale), dégâts qui s'arrêtent à 1 PV comme le poison vanilla, lenteur modérée (valeur à fixer).
+
 ### Réattributions et coupes (Proposé, rien n'est encore déplacé)
 
 | Membre | Aujourd'hui | Proposition | Raison |
