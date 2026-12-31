@@ -14,6 +14,9 @@
 		"main": [
 			"net.melvunx.zombieexpansion.ZombieExpansion"
 		],
+		"client": [
+			"net.melvunx.zombieexpansion.client.ZombieExpansionClient"
+		],
 		"fabric-datagen": [
 			"net.melvunx.zombieexpansion.ZombieExpansionDataGenerator"
 		]
@@ -25,6 +28,7 @@
 		"fabricloader": ">=0.19.5",
 		"minecraft": "~1.21.1",
 		"java": ">=21",
-		"fabric-api": "*"
+		"fabric-api": "*",
+		"geckolib": ">=4.9.3"
 	}
 }
